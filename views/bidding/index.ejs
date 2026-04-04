@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bidding Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 50px; }
+        .container { background: white; padding: 20px; max-width: 600px; margin: 0 auto; border: 1px solid #ccc; border-radius: 5px; }
+        .section { margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .bid-record { background: #fafafa; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 3px;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+        .btn-green { background-color: #28a745; }
+        .btn-red { background-color: #dc3545; }
+        .btn-orange { background-color: #fd7e14; }
+        .btn-main { background-color: #343a40; }
+        .status { font-weight: bold; }
+        .status-active { color: green; }
+        .status-cancelled { color: red; }
+        form { display: inline; }
+        .input-group { margin: 10px 0; }
+        input[type="number"] { padding: 8px; width: 100px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <% if (hasMessages) { %>
+            <ul style="background: #e3f2fd; padding: 10px; list-style: none; border-radius: 3px; border: 1px solid #90caf9; color: #0d47a1;">
+                <% messages.forEach(function(msg){ %>
+                    <li><%= msg %></li>
+                <% }) %>
+            </ul>
+        <% } %>
+        <h2>Bidding for Tomorrow (<%= tomorrowStr %>)</h2>
+
+        <div class="section">
+            <% if (tomorrowBid) { %>
+                <div class="bid-record">
+                    <p>Amount: <strong>$<%= tomorrowBid.bid_amount %></strong></p>
+                    <p>Status: <span class="status status-<%= tomorrowBid.status %>"><%= tomorrowBid.status.toUpperCase() %></span></p>
+                    
+                    <% if (tomorrowBid.status === 'active') { %>
+                        <form action="/bidding/update/<%= tomorrowBid.id %>" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <div class="input-group">
+                                <label>New Amount: </label>
+                                <input type="number" name="bid_amount" step="0.01" value="<%= tomorrowBid.bid_amount %>" required>
+                            </div>
+                            <button type="submit" class="btn btn-orange">Update bid</button>
+                        </form>
+
+                        <form action="/bidding/cancel/<%= tomorrowBid.id %>" method="POST" onsubmit="return confirm('Cancel this bid?')">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn btn-red">Cancel bid</button>
+                        </form>
+                    <% } else { %>
+                        <p>This bid has been cancelled. You can place a new one if allowed, or reactive it via update.</p>
+                        <form action="/bidding/update/<%= tomorrowBid.id %>" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <div class="input-group">
+                                <label>Revive with Amount: </label>
+                                <input type="number" name="bid_amount" step="0.01" required>
+                            </div>
+                            <button type="submit" class="btn btn-green">Re-activate Bid</button>
+                        </form>
+                    <% } %>
+
+                    <div style="margin-top:10px;">
+                        <a href="/bidding/status/<%= tomorrowBid.id %>" class="btn">View Status</a>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="bid-record">
+                    <p>No bidding entered for tomorrow yet.</p>
+                    
+                    <% if (remainingLimit > 0) { %>
+                        <form action="/bidding/place" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <input type="hidden" name="slot_date" value="<%= tomorrowStr %>">
+                            <div class="input-group">
+                                <label>Bid Amount: </label>
+                                <input type="number" name="bid_amount" step="0.01" required min="0">
+                            </div>
+                            <button type="submit" class="btn btn-green">Place Bid</button>
+                        </form>
+                    <% } else { %>
+                        <p style="color: red; font-weight: bold;">You have reached your monthly limit of 3 won slots. You cannot place new bids this month.</p>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+
+        <div class="section">
+            <h3>Other Actions</h3>
+            <a href="/bidding/history" class="btn btn-main">View Bidding History</a>
+            <a href="/bidding/limit" class="btn btn-main">View Monthly Limit Status</a>
+        </div>
+
+        <p><a href="/profile/view">Back to Profile</a></p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Monthly Limit Status</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 50px; }
+        .container { background: white; padding: 30px; max-width: 500px; margin: 0 auto; border: 1px solid #ccc; border-radius: 8px; text-align: center; }
+        .limit-card { padding: 40px; border-radius: 10px; margin: 20px 0; border: 2px solid #eee; }
+        .limit-value { font-size: 3em; font-weight: bold; color: #007bff; }
+        .limit-label { font-size: 1.2em; color: #666; margin-top: 10px; }
+        .stats { display: flex; justify-content: space-around; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+        .stat-item { text-align: center; }
+        .stat-val { font-weight: bold; font-size: 1.2em; }
+        .btn { padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 3px; display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Monthly Limit Status</h2>
+        <p>Current Month: <%= new Date().toLocaleString('default', { month: 'long', year: 'numeric' }) %></p>
+
+        <div class="limit-card">
+            <div class="limit-value"><%= remainingLimit %></div>
+            <div class="limit-label">Slots Remaining</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-val"><%= wonCount %></div>
+                <div class="stat-label">Slots Won</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">3</div>
+                <div class="stat-label">Total Monthly Limit</div>
+            </div>
+        </div>
+
+        <a href="/bidding" class="btn">Back to Bidding</a>
+    </div>
+</body>
+</html>

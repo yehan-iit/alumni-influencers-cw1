@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>View Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .profile-section {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        h2,
+        h3 {
+            margin: 0;
+        }
+
+        .label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .profile-image {
+            max-width: 150px;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .item-list {
+            margin-top: 10px;
+        }
+
+        .item {
+            margin-bottom: 10px;
+            padding: 15px;
+            background: #fafafa;
+            border: 1px solid #eee;
+            position: relative;
+        }
+
+        .item-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 5px 15px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 0.9em;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-green {
+            background-color: green;
+        }
+
+        .btn-green:hover {
+            background-color: darkgreen;
+        }
+
+        .btn-red {
+            background-color: #dc3545;
+        }
+
+        .btn-red:hover {
+            background-color: #c82333;
+        }
+
+        .btn-sm {
+            padding: 3px 10px;
+            font-size: 0.8em;
+        }
+
+        form {
+            display: inline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="profile-header">
+            <h2>User Profile</h2>
+            <div>
+                <a href="/profile/edit" class="btn">Edit Profile</a>
+                <a href="/auth/logout" class="btn btn-red">Logout</a>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <span class="label">Full Name:</span>
+            <p>
+                <%= user.name %>
+            </p>
+
+            <span class="label">Profile Image:</span>
+            <% if (profile && profile.profile_image_data) { %>
+                <img src="<%= profile.profile_image_data %>" alt="Profile" class="profile-image">
+                <% } else { %>
+                    <p>No image uploaded.</p>
+                    <% } %>
+
+                        <span class="label">LinkedIn URL:</span>
+                        <% if (profile && profile.linkedin_url) { %>
+                            <a href="<%= profile.linkedin_url %>" target="_blank">
+                                <%= profile.linkedin_url %>
+                            </a>
+                            <% } else { %>
+                                <p>Not provided.</p>
+                                <% } %>
+
+                                    <span class="label">Biography:</span>
+                                    <p>
+                                        <%= (profile && profile.biography) ? profile.biography
+                                            : "No biography added yet." %>
+                                    </p>
+        </div>
+
+        <!-- Academic Degrees -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3>Academic Degrees</h3>
+                <a href="/profile/add-degree" class="btn btn-green">Add Degree</a>
+            </div>
+            <div class="item-list">
+                <% if (degrees.length> 0) { %>
+                    <% degrees.forEach(degree=> { %>
+                        <div class="item">
+                            <div><strong>
+                                    <%= degree.degree_name %>
+                                </strong> at <%= degree.institution_name %>
+                            </div>
+                            <div class="item-actions">
+                                <a href="/profile/edit-degree/<%= degree.id %>" class="btn btn-sm">Edit</a>
+                                <form action="/profile/delete-degree/<%= degree.id %>" method="POST"
+                                    onsubmit="return confirm('Delete this degree?')">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-red btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        <% }) %>
+                            <% } else { %>
+                                <p>No degrees listed.</p>
+                                <% } %>
+            </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3>Certifications</h3>
+                <a href="/profile/add-certification" class="btn btn-green">Add Certification</a>
+            </div>
+            <div class="item-list">
+                <% if (certifications.length> 0) { %>
+                    <% certifications.forEach(cert=> { %>
+                        <div class="item">
+                            <div><strong>
+                                    <%= cert.certification_name %>
+                                </strong> from <%= cert.provider_name %>
+                            </div>
+                            <div class="item-actions">
+                                <a href="/profile/edit-certification/<%= cert.id %>" class="btn btn-sm">Edit</a>
+                                <form action="/profile/delete-certification/<%= cert.id %>" method="POST"
+                                    onsubmit="return confirm('Delete this certification?')">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-red btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        <% }) %>
+                            <% } else { %>
+                                <p>No certifications listed.</p>
+                                <% } %>
+            </div>
+        </div>
+
+        <!-- Licences -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3>Licences</h3>
+                <a href="/profile/add-licence" class="btn btn-green">Add Licence</a>
+            </div>
+            <div class="item-list">
+                <% if (licences.length> 0) { %>
+                    <% licences.forEach(licence=> { %>
+                        <div class="item">
+                            <div><strong>
+                                    <%= licence.licence_name %>
+                                </strong> - <%= licence.awarding_body %>
+                            </div>
+                            <div class="item-actions">
+                                <a href="/profile/edit-licence/<%= licence.id %>" class="btn btn-sm">Edit</a>
+                                <form action="/profile/delete-licence/<%= licence.id %>" method="POST"
+                                    onsubmit="return confirm('Delete this licence?')">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-red btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        <% }) %>
+                            <% } else { %>
+                                <p>No licences listed.</p>
+                                <% } %>
+            </div>
+        </div>
+
+        <!-- Professional Courses -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3>Professional Courses</h3>
+                <a href="/profile/add-professional-course" class="btn btn-green">Add Professional Course</a>
+            </div>
+            <div class="item-list">
+                <% if (professionalCourses.length> 0) { %>
+                    <% professionalCourses.forEach(course=> { %>
+                        <div class="item">
+                            <div><strong>
+                                    <%= course.course_name %>
+                                </strong> by <%= course.provider_name %>
+                            </div>
+                            <div class="item-actions">
+                                <a href="/profile/edit-professional-course/<%= course.id %>" class="btn btn-sm">Edit</a>
+                                <form action="/profile/delete-professional-course/<%= course.id %>" method="POST"
+                                    onsubmit="return confirm('Delete this course?')">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-red btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        <% }) %>
+                            <% } else { %>
+                                <p>No professional courses listed.</p>
+                                <% } %>
+            </div>
+        </div>
+
+        <!-- Employment History -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3>Employment History</h3>
+                <a href="/profile/add-employment" class="btn btn-green">Add Employment</a>
+            </div>
+            <div class="item-list">
+                <% if (employmentHistory.length> 0) { %>
+                    <% employmentHistory.forEach(job=> { %>
+                        <div class="item">
+                            <div><strong>
+                                    <%= job.job_title %>
+                                </strong> at <%= job.company_name %>
+                            </div>
+                            <div class="item-actions">
+                                <a href="/profile/edit-employment/<%= job.id %>" class="btn btn-sm">Edit</a>
+                                <form action="/profile/delete-employment/<%= job.id %>" method="POST"
+                                    onsubmit="return confirm('Delete this employment record?')">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-red btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        <% }) %>
+                            <% } else { %>
+                                <p>No employment history listed.</p>
+                                <% } %>
+            </div>
+        </div>
+
+        <!-- Bidding Button -->
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="/bidding" class="btn" style="padding: 10px 20px; font-weight: bold; background-color: #6f42c1;">Go to Bidding Page</a>
+        </div>
+    </div>
+</body>
+
+</html>

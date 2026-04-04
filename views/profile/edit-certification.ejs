@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Certification</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 50px; }
+        .container { background: white; padding: 20px; max-width: 400px; margin: 0 auto; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Edit Certification</h2>
+        <form action="/profile/edit-certification/<%= certification.id %>" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="form-group">
+                <label>Certification Name:</label>
+                <input type="text" name="certification_name" value="<%= certification.certification_name %>" required>
+            </div>
+            <div class="form-group">
+                <label>Provider Name:</label>
+                <input type="text" name="provider_name" value="<%= certification.provider_name %>" required>
+            </div>
+            <div class="form-group">
+                <label>Certification URL (Optional):</label>
+                <input type="url" name="certification_url" value="<%= certification.certification_url %>">
+            </div>
+            <div class="form-group">
+                <label>Completion Date:</label>
+                <% 
+                    let formattedDate = "";
+                    if (certification.completion_date) {
+                        formattedDate = new Date(certification.completion_date).toISOString().split('T')[0];
+                    }
+                %>
+                <input type="date" name="completion_date" value="<%= formattedDate %>">
+            </div>
+            <button type="submit">Update Certification</button>
+        </form>
+        <p><a href="/profile/view">Cancel</a></p>
+    </div>
+</body>
+</html>

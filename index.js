@@ -13,6 +13,10 @@ var session = require('express-session');
 var methodOverride = require('method-override');
 
 const authRoutes = require("./routes/authRoutes");
+const profileRoutes = require("./routes/profileRoutes");
+const biddingRoutes = require("./routes/biddingRoutes");
+const developerRoutes = require("./routes/developerRoutes");
+const apiRoutes = require("./routes/apiRoutes");
 
 var app = module.exports = express();
 
@@ -26,9 +30,8 @@ app.set('views', path.join(__dirname, 'views'));
 // define a custom res.message() method
 // which stores messages in the session
 app.response.message = function (msg) {
-  // reference `req.session` via the `this.req` reference
   var sess = this.req.session;
-  // simply add the msg to an array for later
+  if (!sess) return this;
   sess.messages = sess.messages || [];
   sess.messages.push(msg);
   return this;
@@ -53,10 +56,10 @@ app.use(express.urlencoded({ extended: true }))
 // allow overriding methods in query (?_method=put)
 app.use(methodOverride('_method'));
 
-app.use("/auth", authRoutes);
-
 // expose the "messages" local variable when views are rendered
 app.use(function (req, res, next) {
+  if (!req.session) return next();
+  
   var msgs = req.session.messages || [];
 
   // expose "messages" local variable
@@ -65,18 +68,17 @@ app.use(function (req, res, next) {
   // expose "hasMessages"
   res.locals.hasMessages = !!msgs.length;
 
-  /* This is equivalent:
-   res.locals({
-     messages: msgs,
-     hasMessages: !! msgs.length
-   });
-  */
-
   next();
   // empty or "flush" the messages so they
   // don't build up
-  req.session.messages = [];
+  if (req.session) req.session.messages = [];
 });
+
+app.use("/auth", authRoutes);
+app.use("/profile", profileRoutes);
+app.use("/bidding", biddingRoutes);
+app.use("/developer", developerRoutes);
+app.use("/api", apiRoutes);
 
 // load controllers
 require('./lib/boot')(app, { verbose: !module.parent });

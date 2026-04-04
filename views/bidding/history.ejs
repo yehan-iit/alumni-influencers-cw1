@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bidding History</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 50px; }
+        .container { background: white; padding: 30px; max-width: 600px; margin: 0 auto; border: 1px solid #ccc; border-radius: 8px; }
+        .bid-list { margin-top: 20px; }
+        .bid-item { padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .bid-item:last-child { border-bottom: none; }
+        .date { font-weight: bold; color: #333; }
+        .amount { color: #007bff; font-weight: bold; }
+        .amount { color: #007bff; font-weight: bold; }
+        .btn { padding: 8px 16px; background-color: #007bff; color: white; text-decoration: none; border-radius: 3px; display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Your Bidding History</h2>
+
+        <div class="bid-list">
+            <% if (bids.length > 0) { %>
+                <% bids.forEach(bid => { %>
+                    <div class="bid-item">
+                        <div>
+                            <span class="date"><%= bid.slot_date.toLocaleDateString() %></span><br>
+                            <small>Created on: <%= bid.created_at.toLocaleDateString() %></small>
+                        </div>
+                        <div class="amount">$<%= bid.bid_amount %></div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <p>No bidding records found.</p>
+            <% } %>
+        </div>
+
+        <a href="/bidding" class="btn">Back to Bidding</a>
+    </div>
+</body>
+</html>

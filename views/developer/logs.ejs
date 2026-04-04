@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>API Usage Logs</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 50px; }
+        .container { background: white; padding: 30px; max-width: 600px; margin: 0 auto; border: 1px solid #ccc; border-radius: 8px; }
+        .log-list { margin-top: 20px; }
+        .log-item { padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+        .log-item:last-child { border-bottom: none; }
+        .timestamp { color: #555; }
+        .btn { padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 3px; display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Usage Logs: <%= token.token_name %></h2>
+        <p>Token: <code><%= token.token %></code></p>
+
+        <div class="log-list">
+            <% if (logs.length > 0) { %>
+                <% logs.forEach(log => { %>
+                    <div class="log-item">
+                        <span class="timestamp"><%= new Date(log.used_at).toLocaleString() %></span>
+                        <span style="color: green;">Request Authorized</span>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <p style="color: #666; font-style: italic;">No usage logs found for this token.</p>
+            <% } %>
+        </div>
+
+        <a href="/developer/api-keys" class="btn">Back to Dashboard</a>
+    </div>
+</body>
+</html>
