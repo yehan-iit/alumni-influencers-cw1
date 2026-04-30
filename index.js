@@ -17,6 +17,7 @@ const profileRoutes = require("./routes/profileRoutes");
 const biddingRoutes = require("./routes/biddingRoutes");
 const developerRoutes = require("./routes/developerRoutes");
 const apiRoutes = require("./routes/apiRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 var app = module.exports = express();
 
@@ -79,6 +80,7 @@ app.use("/profile", profileRoutes);
 app.use("/bidding", biddingRoutes);
 app.use("/developer", developerRoutes);
 app.use("/api", apiRoutes);
+app.use("/admin", adminRoutes);
 
 // load controllers
 require('./lib/boot')(app, { verbose: !module.parent });

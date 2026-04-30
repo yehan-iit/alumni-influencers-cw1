@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>University Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px;
+            background-color: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .btn-red {
+            background-color: red;
+        }
+
+        .chart-box {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid #eee;
+        }
+
+        .chart-box h3 {
+            margin-top: 0;
+            font-size: 16px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            color: #333;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>University Analytics Dashboard</h2>
+            <a href="/auth/logout" class="btn btn-red">Logout</a>
+        </div>
+
+        <p>Welcome, <strong><%= user.name %></strong> (Admin)</p>
+
+        <div class="charts-grid">
+            <div class="chart-box">
+                <h3>Most Common Job Titles</h3>
+                <canvas id="jobTitleChart"></canvas>
+            </div>
+            
+            <div class="chart-box">
+                <h3>Top Employers</h3>
+                <canvas id="employerChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h3>Top Certifications</h3>
+                <canvas id="certChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h3>Professional Courses Trend</h3>
+                <canvas id="courseChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data passed from controller with fallbacks to prevent ReferenceErrors
+        const jobTitles = <%- JSON.stringify(locals.jobTitles || []) %>;
+        const topEmployers = <%- JSON.stringify(locals.topEmployers || []) %>;
+        const popularCerts = <%- JSON.stringify(locals.popularCerts || []) %>;
+        const popularCourses = <%- JSON.stringify(locals.popularCourses || []) %>;
+
+        // Helper to render simple bar chart
+        function renderBar(id, data, label, color) {
+            if (!data.length) return;
+            new Chart(document.getElementById(id), {
+                type: 'bar',
+                data: {
+                    labels: data.map(i => i.label),
+                    datasets: [{
+                        label: label,
+                        data: data.map(i => i.value),
+                        backgroundColor: color
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+
+        // Helper to render pie chart
+        function renderPie(id, data, label) {
+            if (!data.length) return;
+            new Chart(document.getElementById(id), {
+                type: 'pie',
+                data: {
+                    labels: data.map(i => i.label),
+                    datasets: [{
+                        data: data.map(i => i.value),
+                        backgroundColor: ['blue', 'green', 'orange', 'red', 'purple']
+                    }]
+                }
+            });
+        }
+
+        renderBar('jobTitleChart', jobTitles, 'Job Titles', 'blue');
+        renderBar('employerChart', topEmployers, 'Employers', 'green');
+        renderPie('certChart', popularCerts, 'Certifications');
+        renderBar('courseChart', popularCourses, 'Courses', 'orange');
+    </script>
+</body>
+</html>

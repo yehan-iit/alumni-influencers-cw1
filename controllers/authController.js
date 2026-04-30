@@ -96,7 +96,13 @@ exports.login = async (req, res) => {
       role: user.role
     };
 
-    res.redirect("/profile/view");
+    if (user.role === 'admin') {
+      res.redirect("/admin/dashboard");
+    } else if (user.role === 'developer') {
+      res.redirect("/developer/api-keys");
+    } else {
+      res.redirect("/profile/view");
+    }
   } catch (error) {
     console.error("Login Error:", error);
     res.render("error", { message: error.message });

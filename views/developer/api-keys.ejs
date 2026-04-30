@@ -1,89 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Developer Dashboard</title>
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 50px; }
-        .container { background: white; padding: 30px; max-width: 800px; margin: 0 auto; border: 1px solid #ccc; border-radius: 8px; }
-        .token-item { background: #fafafa; padding: 15px; border: 1px solid #eee; border-radius: 5px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center; }
-        .token-info { flex-grow: 1; }
-        .token-code { font-family: monospace; background: #eee; padding: 5px; display: block; margin-top: 5px; word-break: break-all; }
-        .revoked { text-decoration: line-through; color: #888; }
-        .status-badge { font-size: 0.8em; padding: 2px 6px; border-radius: 3px; margin-left: 10px; }
-        .status-active { background: #d4edda; color: #155724; }
-        .status-revoked { background: #f8d7da; color: #721c24; }
-        .btn { padding: 8px 16px; background-color: #007bff; color: white; text-decoration: none; border-radius: 3px; display: inline-block; border: none; cursor: pointer; }
-        .btn-red { background-color: #dc3545; }
-        .btn-green { background-color: #28a745; margin-top: 10px; }
-        .form-group { margin-bottom: 20px; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; margin-bottom: 10px; }
-        form { display: inline; }
-        .alert { padding: 10px; background: #e3f2fd; border: 1px solid #90caf9; color: #0d47a1; margin-bottom: 20px; border-radius: 3px; list-style: none; }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .token-item {
+            background: #fafafa;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .token-info {
+            flex-grow: 1;
+        }
+
+        .token-code {
+            font-family: monospace;
+            background: #eee;
+            padding: 5px;
+            display: block;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+
+        .revoked {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .status-badge {
+            font-size: 0.8em;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 10px;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-revoked {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 3px;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-red {
+            background-color: #dc3545;
+        }
+
+        .btn-green {
+            background-color: #28a745;
+            margin-top: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+
+        form {
+            display: inline;
+        }
+
+        .alert {
+            padding: 10px;
+            background: #e3f2fd;
+            border: 1px solid #90caf9;
+            color: #0d47a1;
+            margin-bottom: 20px;
+            border-radius: 3px;
+            list-style: none;
+        }
     </style>
 </head>
+
 <body>
     <div class="container">
         <% if (hasMessages) { %>
             <ul class="alert">
                 <% messages.forEach(function(msg){ %>
-                    <li><%= msg %></li>
-                <% }) %>
+                    <li>
+                        <%= msg %>
+                    </li>
+                    <% }) %>
             </ul>
-        <% } %>
-
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h2>Developer Dashboard</h2>
-            <a href="/auth/logout" class="btn btn-red">Logout</a>
-        </div>
-        
-        <p>Welcome, <strong><%= user.name %></strong></p>
-        
-        <div class="section">
-            <h3>Generate New API Key</h3>
-            <div class="form-group">
-                <form action="/developer/api-keys/generate" method="POST">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <label for="token_name">Token Name (e.g., "Production Mobile App")</label>
-                    <input type="text" id="token_name" name="token_name" placeholder="Enter a name for this key" required>
-                    <button type="submit" class="btn btn-green">Generate API Key</button>
-                </form>
-            </div>
-        </div>
-
-        <div class="section" style="margin-top: 40px;">
-            <h3>Your API Keys</h3>
-            <% if (tokens && tokens.length > 0) { %>
-                <% tokens.forEach(token => { %>
-                    <div class="token-item">
-                        <div class="token-info">
-                            <strong><%= token.token_name %></strong>
-                            <span class="status-badge <%= token.is_revoked ? 'status-revoked' : 'status-active' %>">
-                                <%= token.is_revoked ? 'Revoked' : 'Active' %>
-                            </span>
-                            <span class="token-code <%= token.is_revoked ? 'revoked' : '' %>">
-                                <%= token.token %>
-                            </span>
-                            <small>Created on: <%= new Date(token.created_at).toLocaleString() %></small>
-                        </div>
-                        <% if (!token.is_revoked) { %>
-                            <div style="display: flex; gap: 5px;">
-                                <a href="/developer/api-keys/logs/<%= token.id %>" class="btn">View Logs</a>
-                                <form action="/developer/api-keys/revoke/<%= token.id %>" method="POST" onsubmit="return confirm('Are you sure you want to revoke this key? This action cannot be undone.')">
-                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                                    <button type="submit" class="btn btn-red">Revoke</button>
-                                </form>
-                            </div>
-                        <% } else { %>
-                            <a href="/developer/api-keys/logs/<%= token.id %>" class="btn">View History</a>
-                        <% } %>
-                    </div>
-                <% }) %>
-            <% } else { %>
-                <p style="color: #666; font-style: italic;">No API keys generated yet.</p>
             <% } %>
-        </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>Developer Dashboard</h2>
+                    <a href="/auth/logout" class="btn btn-red">Logout</a>
+                </div>
+
+                <p>Welcome, <strong>
+                        <%= user.name %>
+                    </strong></p>
+
+                <div class="section">
+                    <h3>Generate New API Key</h3>
+                    <div class="form-group">
+                        <form action="/developer/api-keys/generate" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <label for="token_name">Token Name</label>
+                            <input type="text" id="token_name" name="token_name" placeholder="Enter a name for this key"
+                                required>
+                            <button type="submit" class="btn btn-green">Generate API Key</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="section" style="margin-top: 40px;">
+                    <h3>Your API Keys</h3>
+                    <% if (tokens && tokens.length> 0) { %>
+                        <% tokens.forEach(token=> { %>
+                            <div class="token-item">
+                                <div class="token-info">
+                                    <strong>
+                                        <%= token.token_name %>
+                                    </strong>
+                                    <span
+                                        class="status-badge <%= token.is_revoked ? 'status-revoked' : 'status-active' %>">
+                                        <%= token.is_revoked ? 'Revoked' : 'Active' %>
+                                    </span>
+                                    <span class="token-code <%= token.is_revoked ? 'revoked' : '' %>">
+                                        <%= token.token %>
+                                    </span>
+                                    <small>Created on: <%= new Date(token.created_at).toLocaleString() %></small>
+                                </div>
+                                <% if (!token.is_revoked) { %>
+                                    <div style="display: flex; gap: 5px;">
+                                        <a href="/developer/api-keys/logs/<%= token.id %>" class="btn">Logs</a>
+                                        <a href="/developer/api-keys/permissions/<%= token.id %>"
+                                            class="btn">Permissions</a>
+                                        <form action="/developer/api-keys/revoke/<%= token.id %>" method="POST"
+                                            onsubmit="return confirm('Are you sure you want to revoke this key? This action cannot be undone.')">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-red">Revoke</button>
+                                        </form>
+                                    </div>
+                                    <% } else { %>
+                                        <div style="display: flex; gap: 5px;">
+                                            <a href="/developer/api-keys/logs/<%= token.id %>" class="btn">History</a>
+                                            <a href="/developer/api-keys/permissions/<%= token.id %>"
+                                                class="btn">Permissions</a>
+                                        </div>
+                                        <% } %>
+                            </div>
+                            <% }) %>
+                                <% } else { %>
+                                    <p style="color: #666; font-style: italic;">No API keys generated yet.</p>
+                                    <% } %>
+                </div>
     </div>
 </body>
+
 </html>

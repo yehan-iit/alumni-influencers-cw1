@@ -19,10 +19,11 @@ class ApiToken {
   }
 
   static async create(developerId, tokenName, token) {
-    await pool.query(
+    const [result] = await pool.query(
       "INSERT INTO api_tokens (developer_user_id, token_name, token) VALUES (?, ?, ?)",
       [developerId, tokenName, token]
     );
+    return result.insertId;
   }
 
   static async revoke(id) {

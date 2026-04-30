@@ -2,6 +2,7 @@
 
 const User = require("../models/User");
 const ApiToken = require("../models/ApiToken");
+const ApiPermission = require("../models/ApiPermission");
 const ApiUsageLog = require("../models/ApiUsageLog");
 const bcrypt = require("bcryptjs");
 const crypto = require("node:crypto");
@@ -26,40 +27,7 @@ exports.register = async (req, res) => {
     await User.create(full_name, email, passwordHash, 'developer');
 
     res.message("Developer account created. Please sign in.");
-    res.redirect("/developer/login");
-  } catch (error) {
-    res.render("error", { message: error.message });
-  }
-};
-
-exports.showLogin = (req, res) => {
-  res.render("developer/login", { csrfToken: req.csrfToken() });
-};
-
-exports.login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const user = await User.findByEmail(email);
-
-    if (!user || user.role !== 'developer') {
-      res.message("Invalid email or non-developer account.");
-      return res.redirect("/developer/login");
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-    if (!isMatch) {
-      res.message("Invalid password.");
-      return res.redirect("/developer/login");
-    }
-
-    req.session.user = {
-      id: user.id,
-      name: user.full_name,
-      email: user.email,
-      role: user.role
-    };
-
-    res.redirect("/developer/api-keys");
+    res.redirect("/auth/login");
   } catch (error) {
     res.render("error", { message: error.message });
   }
@@ -80,10 +48,15 @@ exports.showApiKeys = async (req, res) => {
 
 exports.generateApiKey = async (req, res) => {
   try {
-    const { token_name } = req.body;
+    const { token_name, permissions } = req.body;
     const apiKey = crypto.randomUUID();
     
-    await ApiToken.create(req.session.user.id, token_name, apiKey);
+    const tokenId = await ApiToken.create(req.session.user.id, token_name, apiKey);
+    
+    if (permissions) {
+      const permsArray = Array.isArray(permissions) ? permissions : [permissions];
+      await ApiPermission.bulkCreate(tokenId, permsArray);
+    }
     
     res.message("API Key generated successfully.");
     res.redirect("/developer/api-keys");
@@ -118,6 +91,58 @@ exports.viewApiLogs = async (req, res) => {
     }
 
     res.render("developer/logs", { token, logs });
+  } catch (error) {
+    res.render("error", { message: error.message });
+  }
+};
+
+exports.viewPermissions = async (req, res) => {
+  try {
+    const tokenId = req.params.id;
+    const [token, permissions] = await Promise.all([
+      poolQueryToken(tokenId),
+      ApiPermission.findAllByTokenId(tokenId)
+    ]);
+
+    if (!token || token.developer_user_id !== req.session.user.id) {
+       return res.render("error", { message: "Unauthorized access to permissions." });
+    }
+
+    res.render("developer/permissions", { token, permissions });
+  } catch (error) {
+    res.render("error", { message: error.message });
+  }
+};
+
+exports.showAddPermission = async (req, res) => {
+  try {
+    const tokenId = req.params.id;
+    const token = await poolQueryToken(tokenId);
+
+    if (!token || token.developer_user_id !== req.session.user.id) {
+       return res.render("error", { message: "Unauthorized access." });
+    }
+
+    res.render("developer/add-permission", { csrfToken: req.csrfToken(), token });
+  } catch (error) {
+    res.render("error", { message: error.message });
+  }
+};
+
+exports.addPermission = async (req, res) => {
+  try {
+    const tokenId = req.params.id;
+    const { permission } = req.body;
+    const token = await poolQueryToken(tokenId);
+
+    if (!token || token.developer_user_id !== req.session.user.id) {
+       return res.render("error", { message: "Unauthorized access." });
+    }
+
+    await ApiPermission.create(tokenId, permission);
+    
+    res.message("Permission added successfully.");
+    res.redirect("/developer/api-keys/permissions/" + tokenId);
   } catch (error) {
     res.render("error", { message: error.message });
   }

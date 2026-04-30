@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>API Key Permissions</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 50px; }
+        .container { background: white; padding: 30px; max-width: 500px; margin: 0 auto; border: 1px solid #ccc; border-radius: 8px; }
+        .permission-list { margin-top: 20px; }
+        .permission-item { padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; }
+        .permission-item:last-child { border-bottom: none; }
+        .badge { font-family: monospace; background: #e9ecef; padding: 4px 8px; border-radius: 4px; color: #495057; font-weight: bold; }
+        .btn { padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 3px; display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Permissions: <%= token.token_name %></h2>
+        <p>Token: <code><%= token.token %></code></p>
+
+        <div class="permission-list">
+            <% if (permissions && permissions.length > 0) { %>
+                <% permissions.forEach(p => { %>
+                    <div class="permission-item">
+                        <span class="badge"><%= p.permission %></span>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <p style="color: #666; font-style: italic;">No permissions assigned to this token.</p>
+            <% } %>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <a href="/developer/api-keys/permissions/add/<%= token.id %>" class="btn" style="background-color: #28a745;">Add Permission</a>
+            <a href="/developer/api-keys" class="btn">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

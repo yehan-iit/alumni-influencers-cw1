@@ -2,6 +2,7 @@
 
 const ApiToken = require("../models/ApiToken");
 const ApiUsageLog = require("../models/ApiUsageLog");
+const ApiPermission = require("../models/ApiPermission");
 
 async function apiAuthMiddleware(req, res, next) {
   try {
@@ -40,4 +41,29 @@ async function apiAuthMiddleware(req, res, next) {
   }
 }
 
-module.exports = apiAuthMiddleware;
+const requirePermission = (permission) => {
+  return async (req, res, next) => {
+    try {
+      if (!req.apiToken) {
+        return res.status(500).json({
+          success: false,
+          message: "Internal Error: API Auth required before permission check"
+        });
+      }
+
+      const hasPerm = await ApiPermission.checkPermission(req.apiToken.id, permission);
+      if (!hasPerm) {
+        return res.status(403).json({
+          success: false,
+          message: `Forbidden: Missing required permission '${permission}'`
+        });
+      }
+      next();
+    } catch (error) {
+      console.error("Permission Check Error:", error);
+      res.status(500).json({ success: false, message: "Internal server error" });
+    }
+  };
+};
+
+module.exports = { apiAuthMiddleware, requirePermission };
